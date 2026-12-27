@@ -515,16 +515,16 @@
         <p style="font-size:0.78em;">Using our ternary tree (\(n=3, k=3\)). Start with node \(y\) from earlier: \(y = D_2 \cdot D_0 \cdot \mathbf{0}\)</p>
         <div class="math-block" style="font-size:0.8em;">
           \[
-          \mathbf{y} = [\underbrace{1,0,0}_{\text{child 0}},\underbrace{0,0,1}_{\text{child 2}},\underbrace{0,0,0}_{\text{empty}}]
+          \mathbf{y} = [\underbrace{0,0,1}_{\text{child 2}},\underbrace{1,0,0}_{\text{child 0}},\underbrace{0,0,0}_{\text{empty}}]
           \]
         </div>
         <h3 style="font-size:0.9em; margin-top:0.5em;">Apply \(D_1\): go to child 1 of \(y\) &rarr; node \(z\)</h3>
         <div class="math-block" style="font-size:0.75em;">
           \[
           D_1 \mathbf{y} = A\mathbf{y} + \mathbf{b}
-          = [\underbrace{0,0,0,\;1,0,0,\;0,0,1}_{A\mathbf{y}: \text{ shift right by 3}}]
+          = [\underbrace{0,0,0,\;0,0,1,\;1,0,0}_{A\mathbf{y}: \text{ shift right by 3}}]
           + [\underbrace{0,1,0}_{\mathbf{b}},\;0,0,0,\;0,0,0]
-          = [\underbrace{0,1,0}_{\text{child 1}},\underbrace{1,0,0}_{\text{child 0}},\underbrace{0,0,1}_{\text{child 2}}]
+          = [\underbrace{0,1,0}_{\text{child 1}},\underbrace{0,0,1}_{\text{child 2}},\underbrace{1,0,0}_{\text{child 0}}]
           = \mathbf{z}
           \]
         </div>
@@ -532,7 +532,7 @@
         <div class="math-block" style="font-size:0.75em;">
           \[
           U \mathbf{z} = A\mathbf{z} + \mathbf{0}
-          = [\underbrace{1,0,0,\;0,0,1,\;0,0,0}_{A\mathbf{z}: \text{ shift left by 3, pad zeros}}]
+          = [\underbrace{0,0,1,\;1,0,0,\;0,0,0}_{A\mathbf{z}: \text{ shift left by 3, pad zeros}}]
           = \mathbf{y}
           \]
         </div>
@@ -542,17 +542,17 @@
         <aside class="notes">
           Let's trace through a concrete example using the tree from earlier.
 
-          Node y has encoding [1,0,0, 0,0,1, 0,0,0]. You can read this as:
-          first chunk is child 0, second chunk is child 2, third chunk is empty.
+          Node y has encoding [0,0,1, 1,0,0, 0,0,0]. You can read this as:
+          first chunk is child 2, second chunk is child 0, third chunk is empty.
 
           Apply D_1 to go to child 1 of y. First, A times y shifts everything right by 3:
           the first chunk becomes empty, the old first chunk moves to position 2,
           the old second chunk moves to position 3.
           Then add b — the one-hot for child 1 — in the first chunk.
-          Result: [0,1,0, 1,0,0, 0,0,1]. That's z's encoding.
+          Result: [0,1,0, 0,0,1, 1,0,0]. That's z's encoding.
 
           Now apply U to z to go back up. A times z shifts everything left by 3
-          and pads zeros at the end. Result: [1,0,0, 0,0,1, 0,0,0]. That's y again.
+          and pads zeros at the end. Result: [0,0,1, 1,0,0, 0,0,0]. That's y again.
 
           U times D_1 times y equals y. The constraint U D_i = I holds exactly.
         </aside>
@@ -585,7 +585,7 @@
           <tr>
             <td><strong>Length generalization</strong></td>
             <td>No</td>
-            <td>Yes</td>
+            <td>Yes (tree PE: up to depth \(k\))</td>
           </tr>
         </table>
         <div class="key-property" style="font-size:0.8em;">
@@ -605,7 +605,8 @@
 
           What we just built with tree PE is exact by construction. The push/pop operators
           are exactly affine. Path composition is exactly affine. And because the structure
-          is designed in, it generalizes to tree depths not seen during training.
+          is designed in, it generalizes to tree depths not seen during training,
+          up to the maximum depth k.
 
           When you know the structure your data has — and trees are a case where you do —
           designing it in is worth the trade-off.
